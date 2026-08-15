@@ -170,15 +170,16 @@ The Top-10 Token Match Ratio measures how often the actual token appears among t
 
 The Top-10 Token Match Ratio is calculated as:
 
- $$
-\text{Top-10 Ratio} = \frac{1}{N-1}\sum_{i=2}^{N}\mathbb{I}\left(w_i \in \text{Top10}(w_{<i})\right)
 $$
+\text{Top-10 Ratio} = \frac{1}{N-1}\sum_{i=2}^{N}\mathbb{I}\left(w_i \in \text{Top10}(w_{< i})\right)
+$$
+
 Where:
 
 - $N$ = total number of tokens
 - $w_i$ = current token
-- $w_{<i}$ = all preceding tokens
-- $\text{Top10}(w_{<i})$ = the ten most probable next tokens predicted by the language model
+- $w_{< i}$ = all preceding tokens
+- $\text{Top10}(w_{< i})$ = the ten most probable next tokens predicted by the language model
 - $\mathbb{I}(\cdot)$ = indicator function that returns `1` if the condition is true and `0` otherwise
 
 In simple terms, the system asks:
@@ -188,24 +189,10 @@ In simple terms, the system asks:
 For example, if 100 tokens are evaluated and 68 of them appear in the model's Top-10 predictions:
 
 $$
-\text{Top-10 Ratio}
-=
-\frac{68}{100}
-=
-0.68
+\text{Top-10 Ratio} = \frac{68}{100} = 0.68
 $$
 
 A higher ratio means the text follows more predictable token-selection patterns.
-
-### Interpretation
-
-| Top-10 Ratio | Interpretation |
-|---:|---|
-| `< 0.50` | Lower token predictability |
-| `0.50–0.65` | Moderate predictability |
-| `> 0.65` | High token predictability / potentially machine-like |
-
-> **Note:** These thresholds are project-specific heuristics. A high Top-10 ratio does not independently prove that text was AI-generated.
 
 ### 3. Structural Burstiness
 
