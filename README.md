@@ -93,7 +93,41 @@ The inspector combines several statistical signals rather than relying on a sing
 
 ### 1. Perplexity
 
+### 1. Perplexity (PPL)
+
 Perplexity measures how predictable a sequence of tokens is to the language model.
+
+$$
+PPL(W) =
+\exp
+\left(
+-\frac{1}{N}
+\sum_{i=1}^{N}
+\log P(w_i \mid w_1, w_2, \dots, w_{i-1})
+\right)
+$$
+
+Where:
+
+- $W$ = the complete token sequence
+- $N$ = the total number of tokens in the sequence
+- $w_i$ = the current token at position $i$
+- $w_1, w_2, \dots, w_{i-1}$ = all tokens preceding the current token
+- $P(w_i \mid w_1, w_2, \dots, w_{i-1})$ = the probability assigned by the language model to the current token given its preceding context
+- $\log$ = the logarithm used to calculate the average negative log-likelihood
+- $\exp$ = the exponential function that converts the average log-loss back into perplexity
+
+#### Interpretation
+
+A **lower perplexity** means the language model finds the text more predictable, while a **higher perplexity** indicates greater uncertainty or lexical variation.
+
+For this project, the heuristic interpretation is:
+
+| Perplexity | Interpretation |
+|---:|---|
+| `< 45` | Highly predictable / potentially machine-like |
+| `45–80` | Intermediate range |
+| `> 80` | Higher lexical unpredictability |Perplexity measures how predictable a sequence of tokens is to the language model.
 
 The document-level perplexity is derived from cross-entropy:
 
@@ -132,12 +166,11 @@ The project's heuristic thresholds are:
 
 ### 2. Top-10 Token Match Ratio
 
-For every predicted token, the system checks whether the actual token appears among the model's **10 most probable next-token predictions**.
+The Top-10 Token Match Ratio measures how often the actual token appears among the model's ten most probable predictions.
 
 $$
 \text{Top-10 Ratio}
-===================
-
+=
 \frac{1}{N-1}
 \sum_{i=2}^{N}
 \mathbb{I}
@@ -146,20 +179,34 @@ w_i \in \text{Top10}(w_{<i})
 \right)
 $$
 
-Where $\mathbb{I}$ is an indicator function that equals `1` when the actual token is present in the model's top-10 predictions and `0` otherwise.
+Where:
+
+- $N$ = total number of tokens
+- $w_i$ = current token
+- $w_{<i}$ = preceding tokens
+- $\mathbb{I}(\cdot)$ = indicator function
+
+In simple terms, the system asks:
+
+> **"Was the actual word chosen by the writer one of the model's ten most likely next words?"**
+
+For example, if 100 tokens are evaluated and 68 of them appear in the model's Top-10 predictions:
+
+$$
+\text{Top-10 Ratio} = \frac{68}{100} = 0.68
+$$
+
+A higher ratio means the text follows more predictable token-selection patterns.
 
 ### Interpretation
 
-A high ratio indicates that many of the words selected by the writer are among the language model's most predictable choices.
+| Top-10 Ratio | Interpretation |
+|---:|---|
+| `< 0.50` | Lower token predictability |
+| `0.50–0.65` | Moderate predictability |
+| `> 0.65` | High token predictability / potentially machine-like |
 
-The project's heuristic:
-
-| Top-10 Ratio | Interpretation                       |
-| -----------: | ------------------------------------ |
-|     `> 0.65` | Strongly predictable token selection |
-|     `≤ 0.65` | Less concentrated token selection    |
-
----
+> **Note:** These thresholds are project-specific heuristics. A high Top-10 ratio does not independently prove that text was AI-generated.
 
 ### 3. Structural Burstiness
 
