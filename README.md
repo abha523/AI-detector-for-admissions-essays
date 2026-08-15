@@ -164,36 +164,35 @@ The project's heuristic thresholds are:
 
 ---
 
-### 2. Top-10 Token Match Ratio
+ ## 2. Top-10 Token Match Ratio
 
 The Top-10 Token Match Ratio measures how often the actual token appears among the model's ten most probable predictions.
 
-$$
-\text{Top-10 Ratio}
-=
-\frac{1}{N-1}
-\sum_{i=2}^{N}
-\mathbb{I}
-\left(
-w_i \in \text{Top10}(w_{<i})
-\right)
-$$
+The Top-10 Token Match Ratio is calculated as:
 
+ $$
+\text{Top-10 Ratio} = \frac{1}{N-1}\sum_{i=2}^{N}\mathbb{I}\left(w_i \in \text{Top10}(w_{<i})\right)
+$$
 Where:
 
 - $N$ = total number of tokens
 - $w_i$ = current token
-- $w_{<i}$ = preceding tokens
-- $\mathbb{I}(\cdot)$ = indicator function
+- $w_{<i}$ = all preceding tokens
+- $\text{Top10}(w_{<i})$ = the ten most probable next tokens predicted by the language model
+- $\mathbb{I}(\cdot)$ = indicator function that returns `1` if the condition is true and `0` otherwise
 
 In simple terms, the system asks:
 
-> **"Was the actual word chosen by the writer one of the model's ten most likely next words?"**
+> "Was the actual word chosen by the writer one of the model's ten most likely next words?"
 
 For example, if 100 tokens are evaluated and 68 of them appear in the model's Top-10 predictions:
 
 $$
-\text{Top-10 Ratio} = \frac{68}{100} = 0.68
+\text{Top-10 Ratio}
+=
+\frac{68}{100}
+=
+0.68
 $$
 
 A higher ratio means the text follows more predictable token-selection patterns.
